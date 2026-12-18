@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나의 운동 수첩</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 16px 16px 40px;
+    background: #f4f1ea;
+    color: #1a1a1a;
+    font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-size: 20px;
+    line-height: 1.5;
+  }
+
+  .wrap { max-width: 480px; margin: 0 auto; }
+
+  /* 1. 제목과 날짜 */
+  header { text-align: center; margin-bottom: 16px; }
+  h1 { font-size: 30px; margin: 8px 0 4px; }
+  .today { font-size: 24px; font-weight: bold; color: #0b4f8a; margin: 0; }
+
+  /* 칸(카드) */
+  .card {
+    background: #ffffff;
+    border: 2px solid #d6d0c4;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .card h2 { font-size: 22px; margin: 0 0 12px; }
+  .hint { font-size: 18px; color: #444; margin: 8px 0 0; }
+
+  /* 버튼 */
+  button {
+    font: inherit;
+    font-size: 22px;
+    font-weight: bold;
+    min-height: 56px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+  }
+  .btn-main { width: 100%; background: #0b4f8a; color: #fff; }
+  .btn-save { width: 100%; background: #1d6b2f; color: #fff; font-size: 24px; min-height: 64px; }
+
+  /* 입력칸 */
+  input[type="text"] {
+    width: 100%;
+    font: inherit;
+    font-size: 22px;
+    min-height: 56px;
+    padding: 8px 12px;
+    border: 2px solid #777;
+    border-radius: 10px;
+    background: #fff;
+    color: #1a1a1a;
+  }
+  input[type="text"]:focus { outline: 3px solid #0b4f8a; border-color: #0b4f8a; }
+  label { display: block; font-weight: bold; margin-bottom: 8px; }
+
+  /* 운동 +1/-1 줄 */
+  .counter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 0;
+    border-bottom: 1px solid #e2ddd2;
+  }
+  .counter:last-child { border-bottom: none; }
+  .counter .name { flex: 1; font-weight: bold; font-size: 22px; }
+  .counter .count { min-width: 56px; text-align: center; font-size: 28px; font-weight: bold; }
+  .btn-minus { width: 64px; background: #e4e0d8; color: #1a1a1a; border: 2px solid #999; }
+  .btn-plus  { width: 72px; background: #b3401a; color: #fff; }
+
+  /* 표 (요약, 최근 7일) */
+  table { width: 100%; border-collapse: collapse; font-size: 19px; }
+  th, td { padding: 8px 4px; text-align: center; border-bottom: 1px solid #e2ddd2; }
+  th { background: #efebe3; }
+  td:first-child, th:first-child { text-align: left; }
+  .empty { color: #444; text-align: center; margin: 4px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 1. 제목과 오늘 날짜 -->
+  <header>
+    <h1>나의 운동 수첩</h1>
+    <p class="today" id="today"></p>
+  </header>
+
+  <!-- 2. 약 -->
+  <section class="card">
+    <h2>아침 약</h2>
+    <button type="button" class="btn-main" id="medBtn">💊 먹었어요</button>
+    <p class="hint" id="medText">아직 안 드셨어요</p>
+  </section>
+
+  <!-- 3. 걸음 수 -->
+  <section class="card">
+    <label for="steps">🚶 오늘 걸음 수 (삼성헬스)</label>
+    <input type="text" id="steps" inputmode="numeric" placeholder="예: 6500" autocomplete="off">
+  </section>
+
+  <!-- 4. 런지·스쿼트·절 운동 -->
+  <section class="card">
+    <h2>오늘 운동 개수</h2>
+    <div class="counter">
+      <span class="name">런지</span>
+      <button type="button" class="btn-minus" aria-label="런지 하나 빼기">-1</button>
+      <span class="count" id="lungeCount">0</span>
+      <button type="button" class="btn-plus" aria-label="런지 하나 더하기">+1</button>
+    </div>
+    <div class="counter">
+      <span class="name">스쿼트</span>
+      <button type="button" class="btn-minus" aria-label="스쿼트 하나 빼기">-1</button>
+      <span class="count" id="squatCount">0</span>
+      <button type="button" class="btn-plus" aria-label="스쿼트 하나 더하기">+1</button>
+    </div>
+    <div class="counter">
+      <span class="name">절 운동</span>
+      <button type="button" class="btn-minus" aria-label="절 운동 하나 빼기">-1</button>
+      <span class="count" id="bowCount">0</span>
+      <button type="button" class="btn-plus" aria-label="절 운동 하나 더하기">+1</button>
+    </div>
+  </section>
+
+  <!-- 5. 메모 -->
+  <section class="card">
+    <label for="memo">📝 메모 (선택, 20자 이내)</label>
+    <input type="text" id="memo" maxlength="20" placeholder="예: 무릎이 조금 아팠음" autocomplete="off">
+  </section>
+
+  <!-- 6. 저장 버튼 -->
+  <button type="button" class="btn-save" id="saveBtn">저장</button>
+  <p class="hint" id="saveText" style="text-align:center; margin-bottom:16px;"></p>
+
+  <!-- 7. 이번 주 요약 -->
+  <section class="card">
+    <h2>이번 주 요약 (월~일)</h2>
+    <table>
+      <thead>
+        <tr><th>운동</th><th>합계</th><th>하루 평균</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>걸음 수</td><td>0</td><td>-</td></tr>
+        <tr><td>런지</td><td>0</td><td>-</td></tr>
+        <tr><td>스쿼트</td><td>0</td><td>-</td></tr>
+        <tr><td>절 운동</td><td>0</td><td>-</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 8. 최근 7일 기록 -->
+  <section class="card">
+    <h2>최근 7일 기록</h2>
+    <p class="empty">아직 기록이 없어요</p>
+  </section>
+
+</div>
+
+<script>
+  // 오늘 날짜를 휴대폰 시간 기준으로 보여 주기 (예: 12월 18일 (금))
+  var DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+  function showToday() {
+    var now = new Date();
+    var text = (now.getMonth() + 1) + '월 ' + now.getDate() + '일 (' + DAYS[now.getDay()] + ')';
+    document.getElementById('today').textContent = text;
+  }
+
+  showToday();
+  // 앱을 열어 둔 채 밤 12시가 지나도 날짜가 바뀌도록 1분마다 다시 확인
+  setInterval(showToday, 60 * 1000);
+</script>
+</body>
+</html>
